@@ -59,7 +59,7 @@ def main():
    page.wait_for_timeout(150)
    for lang in LANGUAGES:
     current[0]=lang;jobs.clear();demo=DEMO[lang]
-    page.evaluate('''lang=>{clearInterval(progressInterval);setLanguage(lang);toggleTheme(true);setWorkspaceView('new');document.getElementById('urlInput').value='';}''',lang)
+    page.evaluate('''lang=>{clearInterval(progressInterval);setLanguage(lang);paintTheme(false);setWorkspaceView('new');document.getElementById('urlInput').value='';}''',lang)
     page.evaluate('pollDownloadProgress()')
     page.locator('#formatSelectDiv .custom-select__trigger').click()
     page.locator('#formatSelectDiv [data-value=video]').click()

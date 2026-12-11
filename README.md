@@ -16,11 +16,11 @@ A Windows video and audio downloader with a redesigned blue-and-navy workspace, 
 
 - 🌍 **Automatic language selection** — starts in your system UI language when supported, falls back to English, and remembers your manual language choice.
 
-- 🪟 **A refined desktop interface** — a stable-size workspace with New, Queue, History, Guide, and Settings pages, light/dark themes, and 10 interface languages. The window opens maximized with a new application icon.
+- 🪟 **A refined desktop interface** — a stable-size workspace with New, Queue, History, Guide, and grouped Settings pages. Choose Light, Dark, or System with visual previews and switch among 10 interface languages in Settings.
 - 📖 **Welcome tour and offline guide** — a swipeable first-run introduction and an illustrated feature guide, with screenshots localized for all 10 interface languages.
 - 🔎 **Inspect before downloading** — paste a single video link to see its title, duration, and available resolution/FPS choices before adding it to the queue. Estimated size is shown when supplied by the source.
 - 🎬 **Source-based video quality** — select a resolution the video actually offers, or use **Auto · Highest quality**. Batch downloads choose the highest available quality for each video, without a fixed 1080p cap.
-- 🎵 **Video and audio output** — MP4/MKV video without automatic video re-encoding, and MP3, M4A, WAV, or Opus audio, with metadata and supported cover-art embedding. Known source resolution, frame rate, codec and HDR expectations are checked before completion.
+- 🎵 **Video and audio output** — MP4 for new video downloads, and MP3, M4A, WAV, or Opus for audio. Earlier MKV jobs and history remain supported. Known source resolution, frame rate, codec and HDR expectations are checked before completion.
 - 🛡️ **Protected media handling** — guarded links and redirects, restricted media processes, output validation and local Defender scanning when available. Warnings and notification preferences follow the selected language.
 - 🛡️ **Preserve existing outputs** — audio conversions use a free filename stem so their temporary video files cannot reuse an existing completed video. Concurrent downloads reserve distinct stems.
 - 📋 **Single, batch, and playlist downloads** — paste several links at once, or choose individual entries from a playlist before downloading.
@@ -70,7 +70,7 @@ Choose **Audio**, then select MP3, M4A, WAV, or Opus. Metadata and cover-art beh
 ## 🔄 Updates
 
 - **Application:** the app checks for newer stable releases at startup; you can also check manually in settings. Download the update in the app, then launch its installer when your active downloads are finished.
-- **Components:** the component update button checks yt-dlp and FFmpeg separately. Review the available updates before downloading them. A yt-dlp engine update may require restarting the app.
+- **Components:** open Settings → Maintenance and support → Check components to check yt-dlp and FFmpeg independently of app updates. Review available updates before downloading them. A yt-dlp engine update may require restarting the app.
 
 Updates are user-controlled. The app verifies the downloaded application installer against the SHA-256 information supplied by GitHub. A newer component version does not necessarily mean a newer application version.
 

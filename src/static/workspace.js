@@ -47,7 +47,6 @@ function filterWorkspaceQueue() {
   if(matches) visible++;
  });
  document.getElementById('queueNoResults').hidden=!inQueue || !rows.length || visible>0;
- document.getElementById('queueEmptyAction').hidden=rows.length>0;
 }
 // Cancel unfinished entrances on rapid navigation; keep state changes synchronous.
 let workspaceTransition=null, themeSwitchGeneration=0;
@@ -101,7 +100,6 @@ function updateWorkspaceQueue() {
  const status=document.getElementById('workspaceQueueStatus');
  const message=labels.length ? labels.join(' · ') : copy[5];
  if(status.textContent!==message) status.textContent=message;
- status.parentElement.dataset.active=String(counts.active>0);
  filterWorkspaceQueue();
 }
 function updateWorkspaceTexts() {
@@ -123,7 +121,6 @@ function updateWorkspaceTexts() {
  document.getElementById('queueNoResultsText').textContent=queueCopy[7];
  document.getElementById('queueResetFilters').textContent=queueCopy[8];
  document.getElementById('queueNewDownload').textContent=queueCopy[9];
- document.getElementById('queueEmptyAction').textContent=queueCopy[10];
  document.getElementById('queueViewDescription').textContent=queueCopy[11];
  document.querySelector('#queueExpand span').textContent=queueCopy[12];
  if(typeof updateHelpTexts==='function') updateHelpTexts();
@@ -143,7 +140,6 @@ document.addEventListener('DOMContentLoaded',()=>{
  });
  document.getElementById('queueExpand').addEventListener('click',()=>setWorkspaceView('queue'));
  document.getElementById('queueNewDownload').addEventListener('click',()=>setWorkspaceView('new'));
- document.getElementById('queueEmptyAction').addEventListener('click',()=>setWorkspaceView('new'));
  document.getElementById('queueSearch').addEventListener('input',filterWorkspaceQueue);
  document.getElementById('queueFilter').addEventListener('change',filterWorkspaceQueue);
  document.getElementById('queueResetFilters').addEventListener('click',()=>{

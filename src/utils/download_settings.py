@@ -1,5 +1,6 @@
 from decimal import Decimal, InvalidOperation
 
+THEME_MODES = ('light', 'dark', 'system')
 DEFAULTS = {'concurrency_mode': 'auto', 'concurrent_downloads': 3,
             'speed_limit_mbps': '0', 'auto_compress': False, 'transfer_mode':'stable',
             'notification_mode':'always'}
@@ -12,7 +13,7 @@ def normalize_settings(data, strict=True):
         # A single damaged field must not discard unrelated saved preferences.
         recovered=dict(data)
         groups=[('concurrency_mode',),('transfer_mode',),('notification_mode',),
-                ('concurrent_downloads',),('auto_compress',),('speed_limit_mbps','speed_limit')]
+                ('concurrent_downloads',),('auto_compress',),('speed_limit_mbps','speed_limit'),('theme',)]
         for group in groups:
             selection={key:data[key] for key in group if key in data}
             try:normalize_settings(selection)
@@ -20,6 +21,8 @@ def normalize_settings(data, strict=True):
                 for key in group:recovered.pop(key,None)
         return normalize_settings(recovered)
     result = dict(DEFAULTS, **data)
+    if 'theme' in result and result['theme'] not in THEME_MODES:
+        raise ValueError('Invalid theme preference.')
     if result['concurrency_mode'] not in ('auto', 'manual'):
         raise ValueError('İndirme yönetimi otomatik veya manuel olmalı.')
     if result['transfer_mode'] not in ('stable','auto'):

@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Video Downloader Pro</title>
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='app-icon.svg') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/flags/css/flag-icons.min.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
 
     <style>
@@ -35,9 +34,6 @@
         .app-brand-copy { min-width: 0; }
         .app-brand h1 { text-align: left; margin: 0; font-size: 22px; line-height: 1.25; }
         .app-brand .subtitle { text-align: left; margin: 4px 0 0; }
-        .app-toolbar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
-        .app-toolbar .language-control { width: 76px; height: 36px; flex: 0 0 76px; z-index: 50; }
-        .app-toolbar #langSelectDiv .custom-select__trigger { height: 36px; box-sizing: border-box; padding: 0 10px; border-radius: 10px; background: transparent; }
         .header-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex: 0 0 36px; box-sizing: border-box; background: transparent; border: 1px solid var(--glass-border); color: var(--text-sub); border-radius: 10px; padding: 0; font-size: 14px; cursor: pointer; transition: color 0.3s, border-color 0.3s; }
         .header-icon-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
         .header-icon-btn:hover { color: var(--text-main); border-color: var(--primary); }
@@ -95,8 +91,6 @@
         .arrow::after { content: '\f078'; font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: 10px; color: var(--text-sub); transition: 0.3s; }
         .arrow::after { content: '\f078'; font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: 10px; color: var(--text-sub); transition: color 0.3s, transform 0.3s; }
         .custom-select.open .arrow::after { transform: rotate(180deg); color: var(--primary); }
-        #langSelectDiv.open .custom-select__trigger { border-radius: 8px; border-bottom: 1px solid var(--glass-border); z-index: 55; }
-        #langSelectDiv .custom-options { border-top: 1px solid var(--glass-border); border-radius: 12px; margin-top: 5px; z-index: 54; }
         .custom-options::-webkit-scrollbar { width: 6px; }
         .custom-options::-webkit-scrollbar-track { background: transparent; margin: 8px 0; }
         .custom-options::-webkit-scrollbar-thumb { background: var(--hover-bg); border-radius: 10px; transition: background 0.3s; }
@@ -286,39 +280,6 @@
                 </div>
             </div>
 
-            <div class="app-toolbar" role="toolbar" aria-label="Uygulama araçları">
-                <div class="custom-select-wrapper language-control">
-                    <div class="custom-select" id="langSelectDiv">
-                        <div class="custom-select__trigger">
-                            <span id="currentLangFlag"><span class="fi fi-tr"></span></span><div class="arrow"></div>
-                        </div>
-                        <div class="custom-options" style="width: 140px; right: 0; left: auto; max-height: 250px; overflow-y: auto;">
-                            <span class="custom-option" onclick="setLanguage('tr')"><span class="fi fi-tr"></span> Türkçe</span>
-                            <span class="custom-option" onclick="setLanguage('en')"><span class="fi fi-gb"></span> English</span>
-                            <span class="custom-option" onclick="setLanguage('es')"><span class="fi fi-es"></span> Español</span>
-                            <span class="custom-option" onclick="setLanguage('fr')"><span class="fi fi-fr"></span> Français</span>
-                            <span class="custom-option" onclick="setLanguage('de')"><span class="fi fi-de"></span> Deutsch</span>
-                            <span class="custom-option" onclick="setLanguage('ru')"><span class="fi fi-ru"></span> Русский</span>
-                            <span class="custom-option" onclick="setLanguage('pt')"><span class="fi fi-pt"></span> Português</span>
-                            <span class="custom-option" onclick="setLanguage('zh')"><span class="fi fi-cn"></span> 中文</span>
-                            <span class="custom-option" onclick="setLanguage('ja')"><span class="fi fi-jp"></span> 日本語</span>
-                            <span class="custom-option" onclick="setLanguage('hi')"><span class="fi fi-in"></span> हिन्दी</span>
-                        </div>
-                    </div>
-                </div>
-
-                <button class="header-icon-btn" onclick="openHistory()" title="İndirme geçmişi" aria-label="İndirme geçmişi"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i></button>
-                <button class="header-icon-btn" onclick="openSettings()" title="Ayarlar" aria-label="Ayarlar">
-                    <i class="fa-solid fa-gear"></i>
-                </button>
-
-                <button id="themeToggleBtn" class="header-icon-btn" onclick="toggleTheme()" title="Temayı Değiştir" aria-label="Temayı değiştir">
-                    <i class="fa-solid fa-moon" id="themeIcon"></i>
-                </button>
-                <button class="header-icon-btn" onclick="forceUpdate()" title="yt-dlp / FFmpeg bileşenlerini güncelle" aria-label="Bileşen güncellemeleri">
-                    <i class="fa-solid fa-rotate-right"></i>
-                </button>
-            </div>
         </div>
 
         <div class="studio-layout">
@@ -370,12 +331,8 @@
             </div>
         </div>
 
-        <div class="quality-feedback"><span id="qualityHint" class="feature-muted"></span><button id="refreshQuality" type="button" onclick="refreshSourceQuality(true)" title="Kaynak kalitelerini yenile" aria-label="Kaynak kalitelerini yenile"><i class="fa-solid fa-rotate-right"></i></button></div>
-        <div id="videoContainerPanel" class="container-policy">
-            <label for="videoContainer" data-message="quality.container">Video kapsayıcısı</label>
-            <select id="videoContainer"><option value="mp4">MP4</option><option value="mkv">MKV</option></select>
-        </div>
-        <p id="qualityPolicyNote" class="feature-muted"></p>
+        <div class="quality-feedback"><span id="qualityHint" class="feature-muted"></span></div>
+        <p id="audioFormatNote" class="feature-muted" data-message="quality.audio_note" hidden></p>
         <div id="formatInfoLinkContainer" style="display: none; justify-content: flex-end; margin-top: -5px; margin-bottom: 5px;">
              <button type="button" class="format-info-link" onclick="openFormatInfo()" style="font-size: 12px; color: var(--primary); cursor: pointer; transition: 0.3s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'"><i class="fa-solid fa-circle-info" style="margin-right: 4px;"></i>Ses Formatları Özellikleri</button>
         </div>
@@ -405,7 +362,7 @@
             </div><details id="liveRecordingDetails"><summary id="liveRecordingDetailsLabel"></summary><p id="liveRecordingHint" class="feature-muted" style="font-size:11px"></p></details>
         </section>
         <button id="companionContinue" type="button" class="settings-action" hidden></button>
-        <button class="download-btn" onclick="startDownload()" id="dlBtn">İndirmeyi Başlat</button>
+        <button class="download-btn" onclick="startDownload()" id="dlBtn" disabled>Önce bir bağlantı ekle</button>
         <p class="studio-footnote" id="studioFootnote"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>Dosyaların, seçtiğin klasörde.</span></p>
         </section>
         <aside class="queue-panel" aria-labelledby="queueTitle" tabindex="-1">
@@ -421,7 +378,7 @@
                     <button type="button" class="settings-action settings-action-primary" id="queueNewDownload"></button>
                 </div>
             </div>
-            <div class="queue-overview" aria-live="polite" aria-atomic="true"><span id="workspaceQueueStatus"></span><span class="queue-live-dot" aria-hidden="true"></span></div>
+            <div class="queue-overview" aria-live="polite" aria-atomic="true"><span id="workspaceQueueStatus"></span></div>
             <section id="recoveryCenter" class="recovery-center" hidden aria-labelledby="recoveryTitle">
                 <h3 id="recoveryTitle"></h3><p id="recoveryIntro" class="feature-muted"></p>
                 <div id="recoveryItems"></div>
@@ -433,14 +390,49 @@
             <div id="queueContainer" class="queue-container"></div>
             <div id="queueNoResults" class="queue-no-results" hidden><p id="queueNoResultsText"></p><button type="button" class="settings-action" id="queueResetFilters"></button></div>
             <div class="queue-empty" id="queueEmpty"><span class="empty-symbol" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><rect x="10" y="9" width="28" height="30" rx="7" stroke="currentColor" stroke-width="1.5"/><path d="m21 19 8 5-8 5V19Z" fill="currentColor"/><path d="M17 5h14M17 43h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><h3 id="emptyTitle">Sıradaki favorin burada.</h3><p id="emptyDescription">Bir bağlantı eklediğinde indirmelerin<br>bu alanda görünecek.</p><span class="empty-hint">MP4 <span>·</span> MP3 <span>·</span> WAV <span>·</span> M4A</span></div>
-            <button type="button" class="settings-action queue-empty-action" id="queueEmptyAction" hidden></button>
             <button class="queue-history-link" onclick="openHistory()"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><span id="historyLinkLabel">İndirme geçmişini aç</span><span aria-hidden="true">↗</span></button>
         </aside>
 <section id="settingsView" class="settings-section" tabindex="-1" aria-labelledby="settingsTitle">
             <h2 id="settingsTitle"><i class="fa-solid fa-gear" style="color: var(--primary); margin-right: 8px;"></i>Ayarlar</h2>
 
-            <div style="display: flex; flex-direction: column; gap: 15px;">
-                <div class="app-update-card" style="margin-top: 0;">
+            <section class="settings-group" aria-labelledby="settingsGeneral">
+                <h3 id="settingsGeneral">Genel</h3>
+                <div class="settings-field">
+                    <label for="settingLanguage" class="setting-label">Uygulama dili</label>
+                    <select id="settingLanguage" class="settings-select">
+                        <button type="button"><selectedcontent></selectedcontent></button>
+                    </select>
+                </div>
+                <fieldset class="theme-field" id="settingTheme">
+                    <legend id="themeTitle">Tema</legend>
+                    <div class="theme-options">
+                        {% for mode, label in [('light', 'Açık'), ('dark', 'Koyu'), ('system', 'Sistem')] %}
+                        <label class="theme-choice">
+                            <input type="radio" name="theme" value="{{ mode }}"{% if mode == 'system' %} checked{% endif %}>
+                            <span class="theme-option">
+                                <span class="theme-preview" aria-hidden="true">
+                                    {% if mode in ('light', 'system') %}<span class="theme-sample theme-sample-light"></span>{% endif %}
+                                    {% if mode in ('dark', 'system') %}<span class="theme-sample theme-sample-dark"></span>{% endif %}
+                                </span>
+                                <span class="theme-option-label" id="themeLabel-{{ mode }}">{{ label }}</span>
+                            </span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+                <div class="settings-field">
+                    <label for="settingNotifications" class="setting-label" data-message="notifications_label"></label>
+                    <select id="settingNotifications" class="settings-select">
+                        <option value="always" data-message="notifications_always"></option>
+                        <option value="background" data-message="notifications_background"></option>
+                        <option value="never" data-message="notifications_never"></option>
+                    </select>
+                    <p class="app-update-status" data-message="notifications_hint"></p>
+                </div>
+            </section>
+            <section class="settings-group" aria-labelledby="settingsDownloads">
+                <h3 id="settingsDownloads">İndirmeler</h3>
+                <div class="settings-field">
                     <label for="settingMode" class="setting-label">İndirme yönetimi</label>
                     <select id="settingMode" class="settings-select" onchange="updateConcurrencyUI()">
                         <option value="auto">Otomatik (önerilen)</option>
@@ -454,60 +446,61 @@
                         <p class="app-update-status">Yalnız manuel modda etkindir. Sınır tüm kuyruğa uygulanır.</p>
                     </details>
                 </div>
-                <div class="app-update-card" style="margin-top: 0;">
+                <div class="settings-field">
                     <label for="settingSpeed" class="setting-label">Toplam indirme hızı sınırı (Mbps)</label>
-                    <input type="number" id="settingSpeed" min="0" max="100000" step="0.1" value="0" placeholder="0 = Sınırsız" class="settings-number">
-                    <p class="app-update-status">Tüm medya indirmeleri ve parçalar bu sınırı paylaşır. 8 Mbps ≈ 1 MB/s. 0 = sınırsız.</p>
+                    <input type="text" inputmode="numeric" id="settingSpeed" value="0" placeholder="0 = Sınırsız" class="settings-number">
+                    <p class="app-update-status">Tüm indirmelerin paylaştığı sınırı 1–100.000 Mbps arasında tam sayı olarak gir. 0 = sınırsız.</p>
                 </div>
-                <div class="app-update-card" style="margin-top:0">
+                <div class="settings-field">
                     <label for="settingTransfer" id="transferModeLabel" class="setting-label"></label>
                     <select id="settingTransfer" class="settings-select"><option value="stable"></option><option value="auto"></option></select>
                     <p id="transferModeHint" class="app-update-status"></p>
                 </div>
-                <div class="app-update-card" style="margin-top:0">
-                    <label for="settingNotifications" class="setting-label" data-message="notifications_label"></label>
-                    <select id="settingNotifications" class="settings-select">
-                        <option value="always" data-message="notifications_always"></option>
-                        <option value="background" data-message="notifications_background"></option>
-                        <option value="never" data-message="notifications_never"></option>
-                    </select>
-                    <p class="app-update-status" data-message="notifications_hint"></p>
+            </section>
+            <input type="hidden" id="settingCompressMode" value="false">
+            <section class="settings-group settings-maintenance" aria-labelledby="settingsMaintenance">
+                <h3 id="settingsMaintenance">Bakım ve destek</h3>
+                <div class="app-update-card">
+                    <div class="app-update-heading">
+                        <span class="app-update-icon" aria-hidden="true"><i class="fa-solid fa-cloud-arrow-down"></i></span>
+                        <span class="app-update-name">Video Downloader Pro</span>
+                        <span id="installedVersion" class="app-version-badge">{{ current_version }}</span>
+                    </div>
+                    <button id="checkAppUpdateBtn" class="settings-action" onclick="checkAppUpdate(true)">Uygulama güncellemelerini kontrol et</button>
+                    <p id="appUpdateCheckStatus" class="app-update-status" role="status" aria-live="polite"></p>
                 </div>
-                <input type="hidden" id="settingCompressMode" value="false">
-            </div>
-
-            <div class="app-update-card">
-                <div class="app-update-heading">
-                    <span class="app-update-icon" aria-hidden="true"><i class="fa-solid fa-cloud-arrow-down"></i></span>
-                    <span class="app-update-name">Video Downloader Pro</span>
-                    <span id="installedVersion" class="app-version-badge">{{ current_version }}</span>
+                <div class="app-update-card">
+                    <div class="app-update-heading">
+                        <span class="app-update-icon" aria-hidden="true"><i class="fa-solid fa-rotate-right"></i></span>
+                        <span class="app-update-name" data-message="component.title">Bileşen güncellemeleri</span>
+                    </div>
+                    <p class="app-update-status">yt-dlp · FFmpeg · FFprobe</p>
+                    <button id="checkComponentUpdatesBtn" type="button" class="settings-action" onclick="forceUpdate()">Bileşenleri kontrol et</button>
                 </div>
-                <button id="checkAppUpdateBtn" class="settings-action" onclick="checkAppUpdate(true)">Uygulama güncellemelerini kontrol et</button>
-                <p id="appUpdateCheckStatus" class="app-update-status" role="status" aria-live="polite"></p>
-            </div>
-            <details class="app-update-card companion-setup" id="companionPanel">
-                <summary><img src="{{ url_for('static', filename='app-icon.svg') }}" width="28" height="28" alt=""><span data-companion="title">Tarayıcı eklentisi</span><span id="companionBadge" role="status"></span></summary>
-                <p data-companion="intro" class="feature-muted"></p>
-                <label for="companionBrowser" data-companion="browser" class="setting-label"></label>
-                <select id="companionBrowser" class="settings-select"><option value="brave">Brave</option><option value="chrome">Chrome</option><option value="edge">Edge</option></select>
-                <ol class="companion-steps">
-                    <li><p data-companion-step="0"></p><label class="companion-consent"><input type="checkbox" id="companionConsent"><span data-companion="consent"></span></label><button id="companionPrepare" type="button" class="settings-action settings-action-primary" data-companion="prepare" disabled></button></li>
-                    <li><p data-companion-step="1"></p><button id="companionOpen" type="button" class="settings-action" data-companion="open" disabled></button></li>
-                    <li><p data-companion-step="2"></p><input id="companionFolderPath" class="settings-number" type="text" readonly aria-label="Extension folder"><div class="feature-actions"><button id="companionCopy" type="button" class="settings-action" data-companion="copy" disabled></button><button id="companionFolder" type="button" class="settings-action" data-companion="folder" disabled></button></div></li>
-                    <li><p data-companion-step="3"></p><button id="companionCheck" type="button" class="settings-action" data-companion="check"></button></li>
-                </ol>
-                <p id="companionSetupStatus" class="app-update-status" role="status" aria-live="polite"></p><p data-companion="footnote" class="feature-muted"></p>
-            </details>
-            <details class="app-update-card" id="diagnosticsPanel">
-                <summary id="diagnosticsTitle">Sorun giderme kayıtları</summary>
-                <p id="diagnosticsDescription" class="app-update-status">Hata kayıtları uygulama kapatılsa da korunur. Bağlantılar ve oturum bilgileri paylaşılmaz.</p>
-                <div class="feature-actions">
-                    <button id="diagnosticsLoad" class="settings-action" type="button">Kayıtları göster</button>
-                    <button id="diagnosticsCopy" class="settings-action" type="button" disabled>Raporu kopyala</button>
-                </div>
-                <textarea id="diagnosticsText" readonly hidden aria-label="Diagnostic report" spellcheck="false"></textarea>
-                <p id="diagnosticsStatus" class="app-update-status" role="status" aria-live="polite"></p>
-            </details>
+                <details class="app-update-card companion-setup" id="companionPanel">
+                    <summary><img src="{{ url_for('static', filename='app-icon.svg') }}" width="28" height="28" alt=""><span data-companion="title">Tarayıcı eklentisi</span><span id="companionBadge" role="status"></span></summary>
+                    <p data-companion="intro" class="feature-muted"></p>
+                    <label for="companionBrowser" data-companion="browser" class="setting-label"></label>
+                    <select id="companionBrowser" class="settings-select"><option value="brave">Brave</option><option value="chrome">Chrome</option><option value="edge">Edge</option></select>
+                    <ol class="companion-steps">
+                        <li><p data-companion-step="0"></p><label class="companion-consent"><input type="checkbox" id="companionConsent"><span data-companion="consent"></span></label><button id="companionPrepare" type="button" class="settings-action settings-action-primary" data-companion="prepare" disabled></button></li>
+                        <li><p data-companion-step="1"></p><button id="companionOpen" type="button" class="settings-action" data-companion="open" disabled></button></li>
+                        <li><p data-companion-step="2"></p><input id="companionFolderPath" class="settings-number" type="text" readonly aria-label="Extension folder"><div class="feature-actions"><button id="companionCopy" type="button" class="settings-action" data-companion="copy" disabled></button><button id="companionFolder" type="button" class="settings-action" data-companion="folder" disabled></button></div></li>
+                        <li><p data-companion-step="3"></p><button id="companionCheck" type="button" class="settings-action" data-companion="check"></button></li>
+                    </ol>
+                    <p id="companionSetupStatus" class="app-update-status" role="status" aria-live="polite"></p><p data-companion="footnote" class="feature-muted"></p>
+                </details>
+                <details class="app-update-card" id="diagnosticsPanel">
+                    <summary id="diagnosticsTitle">Sorun giderme kayıtları</summary>
+                    <p id="diagnosticsDescription" class="app-update-status">Hata kayıtları uygulama kapatılsa da korunur. Bağlantılar ve oturum bilgileri paylaşılmaz.</p>
+                    <div class="feature-actions">
+                        <button id="diagnosticsLoad" class="settings-action" type="button">Kayıtları göster</button>
+                        <button id="diagnosticsCopy" class="settings-action" type="button" disabled>Raporu kopyala</button>
+                    </div>
+                    <textarea id="diagnosticsText" readonly hidden aria-label="Diagnostic report" spellcheck="false"></textarea>
+                    <p id="diagnosticsStatus" class="app-update-status" role="status" aria-live="polite"></p>
+                </details>
+            </section>
             <button class="settings-action settings-action-primary settings-save" onclick="saveSettings()">Kaydet</button>
 
 </section>
@@ -606,7 +599,7 @@
         // --- i18n LOGIC ---
         const translations = {
             tr: {
-                flag: '<span class="fi fi-tr"></span>', name: "Türkçe",
+                name: "Türkçe",
                 title: "Video Downloader Pro", sub: "Premium Video & Audio Converter",
                 defPath: "Lütfen Klasör Seçiniz...", placeholder: "Link yapıştırın ve Enter'a basın...",
                 video: "Video (MP4)", audio: "Ses (MP3/WAV)", maxQuality: "En Yüksek",
@@ -626,7 +619,7 @@
                 okBtn: "Anladım", tQualityBest: "En Yüksek", tSubtitle: "Altyazı (Soft Sub)"
             },
             en: {
-                flag: '<span class="fi fi-gb"></span>', name: "English",
+                name: "English",
                 title: "Video Downloader Pro", sub: "Premium Video & Audio Converter",
                 defPath: "Please Select a Folder...", placeholder: "Paste link and press Enter...",
                 video: "Video (MP4)", audio: "Audio (MP3/WAV)", maxQuality: "Highest",
@@ -646,7 +639,7 @@
                 okBtn: "Got it", tQualityBest: "Highest", tSubtitle: "Subtitle (Soft Sub)"
             },
             es: {
-                flag: '<span class="fi fi-es"></span>', name: "Español",
+                name: "Español",
                 title: "Video Downloader Pro", sub: "Premium Video & Audio Converter",
                 defPath: "Seleccione una carpeta...", placeholder: "Pegue el enlace y presione Enter...",
                 video: "Video (MP4)", audio: "Audio (MP3/WAV)", maxQuality: "Máxima",
@@ -666,7 +659,7 @@
                 okBtn: "Entendido", tQualityBest: "Máxima", tSubtitle: "Subtítulo (Soft Sub)"
             },
             fr: {
-                flag: '<span class="fi fi-fr"></span>', name: "Français",
+                name: "Français",
                 title: "Video Downloader Pro", sub: "Premium Video & Audio Converter",
                 defPath: "Veuillez choisir un dossier...", placeholder: "Collez le lien et appuyez sur Entrée...",
                 video: "Vidéo (MP4)", audio: "Audio (MP3/WAV)", maxQuality: "Maximale",
@@ -686,7 +679,7 @@
                 okBtn: "Compris", tQualityBest: "Maximale", tSubtitle: "Sous-titre (Soft Sub)"
             },
             de: {
-                flag: '<span class="fi fi-de"></span>', name: "Deutsch",
+                name: "Deutsch",
                 title: "Video Downloader Pro", sub: "Premium Video & Audio Converter",
                 defPath: "Bitte Ordner wählen...", placeholder: "Link einfügen und Enter drücken...",
                 video: "Video (MP4)", audio: "Audio (MP3/WAV)", maxQuality: "Höchste",
@@ -706,7 +699,7 @@
                 okBtn: "Verstanden", tQualityBest: "Höchste", tSubtitle: "Untertitel (Soft Sub)"
             },
             ru: {
-                flag: '<span class="fi fi-ru"></span>', name: "Русский",
+                name: "Русский",
                 title: "Video Downloader Pro", sub: "Premium Video & Audio Converter",
                 defPath: "Пожалуйста, выберите папку...", placeholder: "Вставьте ссылку и нажмите Enter...",
                 video: "Видео (MP4)", audio: "Аудио (MP3/WAV)", maxQuality: "Лучшее",
@@ -726,7 +719,7 @@
                 okBtn: "Понятно", tQualityBest: "Лучшее", tSubtitle: "Субтитры (Soft Sub)"
             },
             pt: {
-                flag: '<span class="fi fi-pt"></span>', name: "Português",
+                name: "Português",
                 title: "Video Downloader Pro", sub: "Premium Video & Audio Converter",
                 defPath: "Selecione uma pasta...", placeholder: "Cole o link e pressione Enter...",
                 video: "Vídeo (MP4)", audio: "Áudio (MP3/WAV)", maxQuality: "Máxima",
@@ -746,7 +739,7 @@
                 okBtn: "Entendido", tQualityBest: "Máxima", tSubtitle: "Legenda (Soft Sub)"
             },
             zh: {
-                flag: '<span class="fi fi-cn"></span>', name: "中文",
+                name: "中文",
                 title: "Video Downloader Pro", sub: "Premium Video & Audio Converter",
                 defPath: "请选择一个文件夹...", placeholder: "粘贴链接并按回车...",
                 video: "视频 (MP4)", audio: "音频 (MP3/WAV)", maxQuality: "最高",
@@ -766,7 +759,7 @@
                 okBtn: "明白了", tQualityBest: "最高", tSubtitle: "字幕 (Soft Sub)"
             },
             ja: {
-                flag: '<span class="fi fi-jp"></span>', name: "日本語",
+                name: "日本語",
                 title: "Video Downloader Pro", sub: "Premium Video & Audio Converter",
                 defPath: "フォルダを選択してください...", placeholder: "リンクを貼り付けてEnterを押す...",
                 video: "ビデオ (MP4)", audio: "オーディオ (MP3/WAV)", maxQuality: "最高",
@@ -786,7 +779,7 @@
                 okBtn: "了解", tQualityBest: "最高", tSubtitle: "字幕 (Soft Sub)"
             },
             hi: {
-                flag: '<span class="fi fi-in"></span>', name: "हिन्दी",
+                name: "हिन्दी",
                 title: "Video Downloader Pro", sub: "Premium Video & Audio Converter",
                 defPath: "कृपया एक फ़ोल्डर चुनें...", placeholder: "लिंक पेस्ट करें और Enter दबाएं...",
                 video: "वीडियो (MP4)", audio: "ऑडियो (MP3/WAV)", maxQuality: "सर्वश्रेष्ठ",
@@ -815,6 +808,22 @@
                 .find(code => Object.prototype.hasOwnProperty.call(translations, code));
         }
         let currentLang = initialLanguage();
+        const languageSelect = document.getElementById('settingLanguage');
+        const flagDirectory = {{ url_for('static', filename='vendor/flags/flags/4x3/')|tojson }};
+        const flagCodes = {en: 'gb', zh: 'cn', ja: 'jp', hi: 'in'};
+        for (const [code, language] of Object.entries(translations)) {
+            const option = new Option(language.name, code);
+            option.lang = code;
+            const flag = document.createElement('img');
+            flag.className = 'language-flag';
+            flag.src = flagDirectory + (flagCodes[code] || code) + '.svg';
+            flag.alt = '';
+            flag.width = 16;
+            flag.height = 12;
+            option.prepend(flag);
+            languageSelect.add(option);
+        }
+        languageSelect.addEventListener('change', () => setLanguage(languageSelect.value));
         fetch('/set-lang', {method:'POST', headers:{'Content-Type':'application/json'},
             body:JSON.stringify({lang:currentLang, persist:Boolean(languageBootstrap.saved || (()=>{try{return localStorage.getItem('ytpro_lang') === currentLang;}catch(_){return false;}})())})}).catch(()=>{});
 
@@ -860,7 +869,7 @@
 
 
 
-            document.getElementById('currentLangFlag').innerHTML = t.flag;
+            languageSelect.value = currentLang;
             if (typeof updateStudioTexts === 'function') updateStudioTexts();
             if (typeof updateQualityHint === 'function') updateQualityHint();
         }
@@ -870,7 +879,6 @@
             currentLang = langCode;
             try { localStorage.setItem('ytpro_lang', langCode); } catch (_) {}
             updateTexts();
-            document.getElementById('langSelectDiv').classList.remove('open');
             fetch('/set-lang', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -978,43 +986,51 @@
             setTimeout(() => { modal.style.display = 'none'; }, 300);
         }
 
-        // --- THEME TOGGLE LOGIC ---
-        function toggleTheme(forceDark = null) {
-            if(typeof beginThemeSwitch === 'function') beginThemeSwitch();
-            const isDark = document.documentElement.classList.contains('light-mode');
-            const targetLight = forceDark !== null ? !forceDark : !isDark;
+        const systemTheme = window.matchMedia('(prefers-color-scheme: light)');
+        const themeOptions = document.querySelectorAll('#settingTheme input[name="theme"]');
+        const savedTheme = {{ saved_theme|default(none)|tojson }};
+        const legacyTheme = (() => {
+            try {
+                const value = localStorage.getItem('ytpro_theme');
+                return ['light', 'dark'].includes(value) ? value : null;
+            } catch (_) { return null; }
+        })();
+        let themeMode = savedTheme || legacyTheme || 'system';
+        let savedThemeMode = themeMode;
+        let themeWrite = Promise.resolve();
 
-            if (targetLight) {
-                document.documentElement.classList.add('light-mode');
-                document.getElementById('themeIcon').className = 'fa-solid fa-moon';
-            } else {
-                document.documentElement.classList.remove('light-mode');
-                document.getElementById('themeIcon').className = 'fa-solid fa-sun';
-            }
-            if (forceDark === null) localStorage.setItem('ytpro_theme', targetLight ? 'light' : 'dark');
-            document.getElementById('themeToggleBtn').setAttribute('aria-pressed', String(targetLight));
+        function paintTheme(light) {
+            const classes = document.documentElement.classList;
+            if (light === classes.contains('light-mode')) return;
+            if (typeof beginThemeSwitch === 'function') beginThemeSwitch();
+            classes.toggle('light-mode', light);
         }
 
-        // Auto-detect and set theme on load
-        (function() {
-            const savedTheme = localStorage.getItem('ytpro_theme');
-            if (savedTheme === 'light') {
-                toggleTheme(false);
-            } else if (savedTheme === 'dark') {
-                toggleTheme(true);
-            } else {
-                if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-                    toggleTheme(false);
-                } else {
-                    toggleTheme(true);
-                }
-            }
-            window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', e => {
-                if (!localStorage.getItem('ytpro_theme')) {
-                    toggleTheme(!e.matches);
-                }
+        function applyTheme() {
+            paintTheme(themeMode === 'light' || (themeMode === 'system' && systemTheme.matches));
+            for (const option of themeOptions) option.checked = option.value === themeMode;
+        }
+
+        function setThemeMode(mode) {
+            themeMode = mode;
+            applyTheme();
+            const write = themeWrite.then(async () => {
+                await postJSON('/set-theme', {theme: mode});
+                savedThemeMode = mode;
+                try { localStorage.removeItem('ytpro_theme'); } catch (_) {}
+            }).catch(() => {
+                if (write !== themeWrite) return;
+                themeMode = savedThemeMode;
+                applyTheme();
+                showToast(appMessage('settings_failed'), true);
             });
-        })();
+            themeWrite = write;
+        }
+
+        for (const option of themeOptions) option.addEventListener('change', () => setThemeMode(option.value));
+        systemTheme.addEventListener('change', () => { if (themeMode === 'system') applyTheme(); });
+        applyTheme();
+        if (!savedTheme && legacyTheme) setThemeMode(legacyTheme);
 
         document.addEventListener("DOMContentLoaded", () => {
             updateTexts();
@@ -1230,6 +1246,13 @@
 
         function updateDownloadButtonText() {
             const btn = document.getElementById('dlBtn');
+            const parsed = splitLinks(document.getElementById('urlInput').value);
+            const hasLinks = downloadQueue.length > 0 || parsed.urls.length > 0;
+            btn.disabled = downloadSubmitting || Boolean(duplicateToken) || addingLinks || !hasLinks;
+            if (!hasLinks) {
+                btn.innerText = interfaceText('linkRequired');
+                return;
+            }
             if(typeof inspectedDownload!=='undefined' && inspectedDownload?.is_live && singleQualityURL() && typeof downloadToolText==='function'){btn.innerText=downloadToolText(13);return;}
             if (downloadQueue.length > 0) {
                 btn.innerText = `${translations[currentLang].startBtn} (${downloadQueue.length} Video)`;
@@ -1326,6 +1349,7 @@
                 document.getElementById('formatText').innerText = this.innerText;
                 const selectedFormat = this.getAttribute('data-value');
                 document.getElementById('formatValue').value = selectedFormat;
+                document.getElementById('audioFormatNote').hidden = selectedFormat !== 'audio';
                 document.getElementById('formatSelectDiv').classList.remove('open');
                 updateQualityMenu(selectedFormat);
 
@@ -1370,11 +1394,7 @@
         }
 
         function resetUI() {
-            const btn = document.getElementById('dlBtn');
-            if (btn) {
-                btn.disabled = false;
-                updateDownloadButtonText();
-            }
+            if (!downloadSubmitting && !duplicateToken) updateDownloadButtonText();
         }
 
         // --- 3. İNDİRME VE PROGRESS MANTIĞI ---
@@ -1485,6 +1505,13 @@
             document.getElementById('settingConcurrent').disabled = document.getElementById('settingMode').value !== 'manual';
         }
 
+        let speedLimitInput = '0';
+        function updateSpeedLimitInput(event) {
+            const input = event.target;
+            if (/^[0-9]*$/.test(input.value)) speedLimitInput = input.value;
+            else input.value = speedLimitInput;
+        }
+
         async function loadDownloadSettings() {
             try {
                 const response = await fetch('/get-settings');
@@ -1492,7 +1519,8 @@
                 const data = await response.json();
                 document.getElementById('settingMode').value = data.concurrency_mode || 'auto';
                 document.getElementById('settingConcurrent').value = data.concurrent_downloads || 3;
-                document.getElementById('settingSpeed').value = data.speed_limit_mbps || '0';
+                speedLimitInput = data.speed_limit_mbps || '0';
+                document.getElementById('settingSpeed').value = speedLimitInput;
                 document.getElementById('settingTransfer').value = data.transfer_mode || 'stable';
                 document.getElementById('settingNotifications').value = data.notification_mode || 'always';
                 setCompressModeUI(data.auto_compress ? 'true' : 'false');
@@ -1532,6 +1560,7 @@
         const draftItems = new Map();
         let draftSavePromise = Promise.resolve();
         let pendingSubmissionURLs = [];
+        let downloadSubmitting = false;
         let duplicateToken = null;
         let playlistPreview = null;
         let pendingPlaylistPayload = null;
@@ -1597,12 +1626,14 @@
         }
         async function sendDownload(payload) {
             const button = document.getElementById('dlBtn');
+            downloadSubmitting = true;
             button.disabled = true;
             try {
                 await draftSavePromise;
                 const data = await postJSON('/download',payload);
                 await handleDownloadResult(data);
-            } catch(error) { showToast(error.message,true); resetUI(); }
+            } catch(error) { showToast(error.message,true); }
+            finally { downloadSubmitting = false; updateDownloadButtonText(); }
         }
         async function handleDownloadResult(data) {
             if (data.status === 'duplicate') {
@@ -1790,6 +1821,7 @@
         }
 
         async function startDownload() {
+            if (downloadSubmitting || duplicateToken) return;
             if (typeof addingLinks !== 'undefined' && addingLinks) { showToast(appMessage('inspection_wait'),true); return; }
             if (!downloadQueue.length && document.getElementById('urlInput').value.trim()) await addToQueue();
             if (!downloadQueue.length) { showToast(translations[currentLang].tErrQueue, true); return; }
@@ -1797,7 +1829,6 @@
             try{if(typeof selectedDownloadTools==='function')tools=selectedDownloadTools();}catch(error){showToast(error.message,true);return;}
             const payload = {
                 ...tools,
-                ...(typeof selectedContainer==='function'?selectedContainer():{}),
                 urls: downloadQueue.slice(), format: document.getElementById('formatValue').value,
                 quality: document.getElementById('qualityValue').value,
                 is_playlist: document.getElementById('playlistCheck').checked,

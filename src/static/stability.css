@@ -1,7 +1,5 @@
-.container-policy { display:flex;align-items:center;gap:12px;margin:8px 0;font-size:12px; }
-.container-policy select { margin-left:auto;min-width:110px;background:var(--input-bg);color:var(--text-main);border:1px solid var(--glass-border);border-radius:10px;padding:9px 12px; }
-.container-policy[hidden],.recording-join-dialog[hidden] { display:none; }
-#qualityPolicyNote { font-size:11px;line-height:1.6; }
+.recording-join-dialog[hidden] { display:none; }
+#audioFormatNote { font-size:11px;line-height:1.6;margin:0; }
 .q-quality { font-size:10px;margin:5px 0 0; }
 .queue-item[data-progress-kind="stage"] .q-fill { width:100% !important;opacity:.4; }
 .queue-item[data-progress-kind="unknown"] .q-fill { width:28% !important;opacity:.45; }

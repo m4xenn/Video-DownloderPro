@@ -1,25 +1,6 @@
 /* Quality policy and stage feedback share the application message catalog. */
-function selectedContainer() {
- const value=document.getElementById('videoContainer')?.value || 'mp4';
- return document.getElementById('formatValue').value==='video' && value!=='mp4'?{video_container:value}:{};
-}
 function queueSnapshotKey(item,lang) {
  return JSON.stringify([lang,{...item,stage_seconds:Math.floor(Number(item.stage_seconds)||0)}]);
-}
-function updateStabilityTexts() {
- const audio=document.getElementById('formatValue')?.value==='audio';
- const live=typeof inspectedTracks!=='undefined' && !!inspectedTracks?.is_live;
- const panel=document.getElementById('videoContainerPanel'),select=document.getElementById('videoContainer');
- if(!panel || !select)return;
- panel.hidden=audio;
- select.querySelector('[value="mkv"]').disabled=live;
- if(live)select.value='mp4';
- panel.querySelector('label').textContent=appMessage('quality.container');
- document.getElementById('qualityPolicyNote').textContent=appMessage(audio?'quality.audio_note':select.value==='mkv'?'quality.mkv_note':'quality.mp4_note');
- const trigger=document.getElementById('formatText');
- const videoOption=document.querySelector('#formatSelectDiv .custom-option[data-value="video"]');
- if(videoOption)videoOption.textContent=(translations[currentLang]?.video || 'Video (MP4)').replace('MP4','MP4 / MKV');
- if(trigger && !audio)trigger.textContent=(translations[currentLang]?.video || 'Video (MP4)').replace('MP4',select.value.toUpperCase());
 }
 function stabilityClock(seconds) {
  seconds=Math.max(0,Math.floor(Number(seconds)||0));
@@ -44,12 +25,6 @@ function decorateStabilityQueue(row,item) {
    [actual.height?actual.height+'p':'',actual.fps?actual.fps+' fps':'',actual.codec_name || '',appMessage('quality.no_video_encoding')].filter(Boolean).join(' · ');
  } else if(label)label.remove();
 }
-document.addEventListener('DOMContentLoaded',()=>{
- document.getElementById('videoContainer')?.addEventListener('change',updateStabilityTexts);
- document.getElementById('formatSelectDiv')?.addEventListener('click',()=>queueMicrotask(updateStabilityTexts));
- updateStabilityTexts();
-});
-
 function acknowledgeRecordingJoin() {
  const dialog=document.getElementById('recordingJoinDialog'),focus=document.activeElement;
  dialog.querySelectorAll('[data-message]').forEach(node=>node.textContent=appMessage(node.dataset.message));

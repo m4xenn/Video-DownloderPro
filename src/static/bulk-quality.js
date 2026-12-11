@@ -32,6 +32,7 @@ function scheduleLinkInspection() {
     inspectedQualityURL=null; inspectedQualities=[];
     updateQualityMenu(document.getElementById("formatValue").value);
     showLinkPreview(null);
+    updateDownloadButtonText();
     inspectionTimer=setTimeout(()=>refreshSourceQuality(),550);
 }
 function splitLinks(text) {
@@ -67,6 +68,7 @@ async function addLinksToQueue() {
         return true;
     });
     addingLinks=true; input.disabled=true; button.disabled=true; button.classList.add('loading');
+    updateDownloadButtonText();
     document.getElementById('addIcon').className='fa-solid fa-circle-notch';
     try {
         report.textContent=`Bağlantılar inceleniyor: 0 / ${candidates.length}`;
@@ -95,6 +97,7 @@ async function addLinksToQueue() {
         await refreshSourceQuality();
     } finally {
         addingLinks=false; input.disabled=false; button.disabled=false; button.classList.remove('loading');
+        updateDownloadButtonText();
         document.getElementById('addIcon').className='fa-solid fa-plus'; resizeLinkInput(); input.focus();
     }
 }
@@ -115,7 +118,6 @@ function updateQualityHint(message) {
     const hint=document.getElementById('qualityHint');
     if(!hint) return;
     const single=singleQualityURL();
-    document.getElementById('refreshQuality').style.display=single && document.getElementById('formatValue').value==='video' ? 'inline-flex' : 'none';
     if(!message && typeof interfaceText==='function') {
         hint.textContent=interfaceText(document.getElementById('formatValue').value==='audio'?'qualityAudio':!single?'qualityVideo':inspectedQualities.length?'qualitySource':'qualityFallback');
         return;
@@ -132,7 +134,7 @@ async function refreshSourceQuality(force=false) {
     const request=++qualityRequest;
     qualityLoadingURL=null;
     inspectedQualityURL=url; inspectedQualities=[];
-    if(!url) { showLinkPreview(null); document.getElementById('refreshQuality').disabled=false; updateQualityMenu(document.getElementById('formatValue').value); updateQualityHint(); return; }
+    if(!url) { showLinkPreview(null); updateQualityMenu(document.getElementById('formatValue').value); updateQualityHint(); return; }
     const entry=pastedMetadata.get(url);
     const cached=draftItems.get(url) || (entry && Date.now()-entry.at<600000 ? entry.data : null);
     if(!force && Array.isArray(cached?.video_qualities)) {
@@ -142,7 +144,6 @@ async function refreshSourceQuality(force=false) {
     updateQualityHint('Kaynağın kalite seçenekleri inceleniyor...');
     qualityLoadingURL=url;
     const stopProgress=typeof watchSourceProgress==='function'?watchSourceProgress(url):()=>{};
-    document.getElementById('refreshQuality').disabled=true;
     try {
         const response=await fetch('/get-info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
         const data=await response.json();
@@ -151,7 +152,7 @@ async function refreshSourceQuality(force=false) {
             return;
         }
         if(data.status==='interaction_required' && typeof showSiteInspection==='function') showSiteInspection(data,url);
-        if(!response.ok || data.status!=='success') throw new Error(serverMessage(data) || 'Kalite bilgisi alınamadı. Yenile düğmesiyle tekrar deneyebilirsin.');
+        if(!response.ok || data.status!=='success') throw new Error(serverMessage(data) || 'Kalite bilgisi alınamadı.');
         if(typeof clearSiteInspection==='function') clearSiteInspection();
         pastedMetadata.set(url,{data,at:Date.now()});
         if(pastedMetadata.size>20) pastedMetadata.delete(pastedMetadata.keys().next().value);
@@ -161,12 +162,14 @@ async function refreshSourceQuality(force=false) {
         updateQualityMenu(document.getElementById('formatValue').value); updateQualityHint();
     } catch(error) {
         if(request===qualityRequest) { showLinkPreview(null,error.message); inspectedQualities=[]; updateQualityMenu(document.getElementById('formatValue').value); updateQualityHint(error.message); }
-    } finally { stopProgress(); if(request===qualityRequest) { qualityLoadingURL=null; document.getElementById('refreshQuality').disabled=false; } }
+    } finally { stopProgress(); if(request===qualityRequest) qualityLoadingURL=null; }
 }
 document.addEventListener('DOMContentLoaded',()=>{
     document.getElementById('urlInput').addEventListener('input',scheduleLinkInspection);
+    document.getElementById('settingSpeed').addEventListener('input',updateSpeedLimitInput);
     document.getElementById('playlistCheck').addEventListener('change',()=>refreshSourceQuality());
     document.getElementById('formatSelectDiv').addEventListener('click',()=>updateQualityHint());
     new MutationObserver(()=>{ if(!addingLinks) refreshSourceQuality(); }).observe(document.getElementById('queueContainer'),{childList:true});
     updateQualityHint();
+    updateDownloadButtonText();
 });

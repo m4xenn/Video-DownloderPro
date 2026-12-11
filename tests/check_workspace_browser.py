@@ -72,7 +72,7 @@ def main():
    page.route('**/*',serve)
    page.goto('http://workspace.test/',wait_until='domcontentloaded')
    page.wait_for_function('typeof updateWorkspaceTexts === "function"')
-   page.evaluate('setLanguage("tr"); toggleTheme(true)')
+   page.evaluate('setLanguage("tr"); paintTheme(false)')
    expect(page.locator('#welcomeModal')).to_be_visible()
    expect(page.locator('#welcomeTabs [role=tab]')).to_have_count(7)
    expect(page.locator('main')).to_have_js_property('inert',True)
@@ -96,7 +96,7 @@ def main():
    page.reload(wait_until='domcontentloaded')
    page.wait_for_timeout(450)  # The delayed first-run check must not reopen a completed tour.
    expect(page.locator('#welcomeModal')).not_to_be_visible()
-   page.evaluate('setLanguage("tr");toggleTheme(true)')
+   page.evaluate('setLanguage("tr");paintTheme(false)')
    capture_help('start',page.locator('.download-studio'))
    page.locator('[data-workspace=guide]').click()
    expect(page.locator('.guide-section')).to_be_visible()
@@ -136,19 +136,44 @@ def main():
    expect(page.locator('[data-workspace=queue]')).to_have_attribute('aria-current','page')
    expect(page.locator('[data-workspace=new]')).not_to_have_attribute('aria-current','page')
    expect(page.locator('.queue-tools')).to_be_visible()
+   controls=page.locator('.queue-controls > *').evaluate_all('''nodes => nodes.map(node => {
+    const box = node.getBoundingClientRect();
+    return [box.y, box.width, box.height];
+   })''')
+   assert len({(y,height) for y,_,height in controls})==1, controls
+   assert controls[1][1]==controls[2][1], controls
+   queue_bottom=page.locator('.queue-panel').bounding_box()
+   history_link=page.locator('.queue-history-link').bounding_box()
+   assert abs(queue_bottom['y']+queue_bottom['height']-history_link['y']-history_link['height'])<=1
    page.screenshot(path=str(output/'queue-empty.png'),full_page=True,animations="disabled")
-   page.locator('#queueEmptyAction').click()
+   expect(page.locator('#queueEmptyAction')).to_have_count(0)
+   page.locator('#queueNewDownload').click()
    expect(page.locator('#urlInput')).to_be_focused()
+   expect(page.locator('#dlBtn')).to_be_disabled()
+   expect(page.locator('#dlBtn')).to_have_text('Önce bir bağlantı ekle')
+   expect(page.locator('#qualityPolicyNote, .app-toolbar #settingLanguage')).to_have_count(0)
+   page.locator('#urlInput').fill('geçersiz')
+   expect(page.locator('#dlBtn')).to_be_disabled()
    page.locator('#urlInput').fill('https://example.com/unsaved')
+   expect(page.locator('#dlBtn')).to_be_enabled()
+   expect(page.locator('#qualityValue')).to_have_value('max')
+   expect(page.locator('#qualityOptionsContainer [data-value="source:720:30"]')).to_have_count(1)
+   page.locator('#qualitySelectDiv .custom-select__trigger').click()
+   page.locator('#qualityOptionsContainer [data-value="source:720:30"]').click()
+   expect(page.locator('#qualityValue')).to_have_value('source:720:30')
+   expect(page.locator('#refreshQuality, #videoContainer')).to_have_count(0)
    page.locator('[data-workspace=queue]').click()
    page.locator('#queueNewDownload').click()
    expect(page.locator('#urlInput')).to_have_value('https://example.com/unsaved')
    page.locator('#urlInput').fill('')
+   expect(page.locator('#dlBtn')).to_be_disabled()
+   expect(page.locator('#qualityValue')).to_have_value('max')
    page.locator('#formatSelectDiv .custom-select__trigger').focus()
    page.keyboard.press('ArrowDown')
    page.keyboard.press('ArrowDown')
    page.keyboard.press('Enter')
    expect(page.locator('#formatValue')).to_have_value('audio')
+   expect(page.locator('#audioFormatNote')).to_be_visible()
    page.locator('#qualitySelectDiv .custom-select__trigger').click()
    capture_help('formats',page.locator('.download-studio'))
    page.keyboard.press('Escape')
@@ -168,7 +193,17 @@ def main():
    expect(page.locator('[data-workspace=settings]')).to_have_attribute('aria-label','Settings')
    page.locator('[data-workspace=settings]').click()
    expect(page.locator('#settingsView')).to_be_visible()
-   page.evaluate('setLanguage("tr")')
+   assert page.locator('#settingMode').evaluate("(select) => getComputedStyle(select).appearance") == 'base-select'
+   page.locator('#settingSpeed').fill('8')
+   page.locator('#settingSpeed').fill('1,5')
+   expect(page.locator('#settingSpeed')).to_have_value('8')
+   page.locator('#settingSpeed').fill('2.5')
+   expect(page.locator('#settingSpeed')).to_have_value('8')
+   expect(page.locator('#settingLanguage')).to_have_value('en')
+   page.locator('#settingLanguage').select_option('tr')
+   expect(page.locator('html')).to_have_attribute('lang','tr')
+   expect(page.locator('#settingsView h3')).to_have_text(['Genel','İndirmeler','Bakım ve destek'])
+   expect(page.locator('#settingSpeed')).to_be_visible()
    capture_help('settings',page.locator('#settingsView'))
    if args.capture_help:
     page.locator('#diagnosticsPanel > summary').click()
@@ -246,14 +281,14 @@ def main():
    expect(page.locator('.workspace-content')).to_have_attribute('data-view','new')
    history_empty[0]=False
    page.locator('[data-workspace=new]').click()
-   page.evaluate('setLanguage("tr"); toggleTheme(false)')
+   page.evaluate('setLanguage("tr"); paintTheme(true)')
    page.screenshot(path=str(output/'light.png'),full_page=True,animations="disabled")
    # Theme updates keep text nodes, contrast colors and geometry stable at every paint.
    theme_report=page.evaluate('''async()=>{
     const heading=document.querySelector('.app-brand h1'), textNode=heading.firstChild;
     const reports=[];
     for(const dark of [true,false,true,false]) {
-     toggleTheme(dark);
+     paintTheme(!dark);
      const expectedColor=getComputedStyle(heading).color, frames=[];
      for(let i=0;i<10;i++) {
       await new Promise(requestAnimationFrame);
@@ -302,7 +337,7 @@ def main():
    expect(page.locator('#workspaceQueueStatus')).to_have_text('1 indiriliyor · 1 duraklatıldı · 1 tamamlandı · 1 bekliyor · 1 hata')
    expect(page.locator('#queueCount')).to_have_text('5')
    expect(page.locator('#queueEmpty')).not_to_be_visible()
-   page.evaluate('toggleTheme(true)')
+   page.evaluate('paintTheme(false)')
    page.screenshot(path=str(output/'queue.png'),full_page=True,animations="disabled")
    page.locator('#queueExpand').click()
    expect(page.locator('.download-studio')).not_to_be_visible()

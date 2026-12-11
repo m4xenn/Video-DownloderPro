@@ -40,7 +40,7 @@ from services.folder_service import open_folder_dialog, FolderDialogError
 from services.updater_service import check_app_update as check_app_update_logic
 from services.component_updater import ComponentUpdater, component_status
 from core.queue_manager import DownloadManager
-from utils.download_settings import normalize_settings, bytes_per_second
+from utils.download_settings import THEME_MODES, normalize_settings, bytes_per_second
 from services.app_update_service import AppUpdater
 from services.download_store import DownloadStore
 from services.media_catalog import MediaCatalog
@@ -181,7 +181,11 @@ def save_settings_route():
         return jsonify(status='error', message='Geçersiz ayarlar.'), 400
     try:
         with operation_lock:
-            settings = normalize_settings(dict(load_settings(), **data))
+            existing = load_settings()
+            rate = str(data.get('speed_limit_mbps', existing.get('speed_limit_mbps', '0')))
+            if rate != existing.get('speed_limit_mbps') and not re.fullmatch(r'[0-9]+', rate):
+                raise ValueError('Geçersiz toplam hız sınırı.')
+            settings = normalize_settings(dict(existing, **data))
             download_manager.check_configuration(settings['concurrency_mode'], settings['concurrent_downloads'], bytes_per_second(settings))
             save_settings_to_file(settings)
             download_manager.configure(settings['concurrency_mode'], settings['concurrent_downloads'], bytes_per_second(settings))
@@ -274,10 +278,26 @@ def toggle_fullscreen():
         webview.windows[0].toggle_fullscreen()
     return jsonify({"status": "success"})
 
+@app.route('/set-theme', methods=['POST'])
+def set_theme():
+    data = request.get_json(silent=True)
+    theme = data.get('theme') if isinstance(data, dict) else None
+    if theme not in THEME_MODES:
+        return jsonify(status='error', message_key='invalid_settings'), 400
+    try:
+        with operation_lock:
+            settings = load_settings()
+            settings['theme'] = theme
+            save_settings_to_file(settings)
+    except OSError:
+        return jsonify(status='error', message_key='settings_failed'), 500
+    return jsonify(status='success')
+
 @app.route('/')
 def home():
     ensure_download_state()
-    return render_template('index.html', message_locales=message_catalog(), message_aliases=message_aliases(), default_path=state.get('current_download_path') or "Lütfen Klasör Seçiniz...", current_version=CURRENT_VERSION, system_language=system_language(), saved_language=load_settings().get('language'), welcome_seen=load_settings().get('welcome_seen') is True)
+    settings = load_settings()
+    return render_template('index.html', message_locales=message_catalog(), message_aliases=message_aliases(), default_path=state.get('current_download_path') or "Lütfen Klasör Seçiniz...", current_version=CURRENT_VERSION, system_language=system_language(), saved_language=settings.get('language'), saved_theme=settings.get('theme'), welcome_seen=settings.get('welcome_seen') is True)
 
 @app.route('/select-folder', methods=['POST'])
 def select_folder():

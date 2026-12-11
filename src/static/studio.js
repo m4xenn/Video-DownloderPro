@@ -44,8 +44,7 @@ function updateStudioTexts() {
     document.getElementById('addBtn').setAttribute('aria-label', currentLang === 'tr' ? 'Sıraya ekle' : 'Add to queue');
     document.querySelectorAll('.custom-select__trigger').forEach(trigger => {
         const id = trigger.parentElement.id;
-        const label = id === 'langSelectDiv' ? (currentLang === 'tr' ? 'Dil' : 'Language')
-            : id === 'formatSelectDiv' ? (currentLang === 'tr' ? 'Dosya formatı' : 'File format')
+        const label = id === 'formatSelectDiv' ? (currentLang === 'tr' ? 'Dosya formatı' : 'File format')
             : (currentLang === 'tr' ? 'Kalite' : 'Quality');
         trigger.setAttribute('aria-label',label);
     });

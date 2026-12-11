@@ -87,8 +87,11 @@ function updateInterfaceTexts() {
  if(typeof updateTrackTexts==='function')updateTrackTexts();
  if(typeof updateDownloadToolTexts==='function')updateDownloadToolTexts();
  if(typeof updateCompanionTexts==='function')updateCompanionTexts();
- if(typeof updateStabilityTexts==='function')updateStabilityTexts();
  const labels={
+ 'label[for=settingLanguage]':'appLanguage',
+ '#settingsGeneral':'settingsGeneral','#settingsDownloads':'settingsDownloads','#settingsMaintenance':'settingsMaintenance',
+ '#themeTitle':'themeTitle','#themeLabel-light':'themeLight','#themeLabel-dark':'themeDark','#themeLabel-system':'themeSystem',
+ '#checkComponentUpdatesBtn':'componentCheck',
  '#settingsTitle':'settings','label[for=settingMode]':'management','#settingMode option[value=auto]':'auto','#settingMode option[value=manual]':'manual',
  '#settingMode + p':'managementHint','.advanced-download-settings summary':'advanced','label[for=settingConcurrent]':'concurrency','.advanced-download-settings p':'manualHint',
  'label[for=settingSpeed]':'speedLimit','#settingSpeed + p':'speedHint','#checkAppUpdateBtn':'checkUpdates','.settings-save':'save',

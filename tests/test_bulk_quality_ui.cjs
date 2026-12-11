@@ -6,7 +6,7 @@ function environment(text='',failURL='') {
     get('urlInput').value=text;get('formatValue').value='video';
     const context=vm.createContext({URL,Map,Set,document:{getElementById:get,addEventListener(){}},
         downloadQueue:[],activeQueueURLs:new Set(),draftItems:new Map(),currentLang:'tr',translations:{tr:{tErrLink:'Boş'}},
-        showToast:m=>messages.push(m),renderQueueItem(){},updateQualityMenu(){},formatBytes:()=> '1 MB',
+        showToast:m=>messages.push(m),renderQueueItem(){},updateQualityMenu(){},updateDownloadButtonText(){},formatBytes:()=> '1 MB',
         saveDraftQueue:async()=>{saved++;},fetch:async(url,options)=>{
             calls.push({url,options});active++;peak=Math.max(peak,active);await new Promise(resolve=>setImmediate(resolve));active--;
             const target=JSON.parse(options.body).url;
